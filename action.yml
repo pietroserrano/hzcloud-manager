@@ -1,0 +1,36 @@
+name: 'HzCloud Manager'
+description: 'Manage Hetzner Cloud servers (shutdown, etc.) via GitHub Actions'
+author: 'Pietro Serrano'
+
+inputs:
+  token:
+    description: 'Hetzner Cloud API token'
+    required: true
+  servers:
+    description: 'Comma-separated list of server names to target (e.g. "server1,server2")'
+    required: true
+  action:
+    description: 'Action to perform on the servers. Supported: shutdown'
+    required: true
+    default: 'shutdown'
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+
+    - name: Install dependencies
+      shell: bash
+      run: pip install -r ${{ github.action_path }}/requirements.txt
+
+    - name: Run HzCloud Manager
+      shell: bash
+      env:
+        INPUT_TOKEN: ${{ inputs.token }}
+        INPUT_SERVERS: ${{ inputs.servers }}
+        INPUT_ACTION: ${{ inputs.action }}
+      run: python ${{ github.action_path }}/main.py
+
