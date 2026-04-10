@@ -1,4 +1,171 @@
-# HzCloud Manager — GitHub Action
+<div align="center">
+
+**🌐 Language / Lingua:**
+[🇬🇧 English](#-hzcloud-manager--github-action) · [🇮🇹 Italiano](#-hzcloud-manager--github-action-1)
+
+</div>
+
+---
+
+# 🇬🇧 HzCloud Manager — GitHub Action
+
+GitHub Action to manage **Hetzner Cloud** servers directly from your workflows.
+
+---
+
+## ✨ Supported features
+
+| Action | Description |
+|---|---|
+| `shutdown` | Gracefully shuts down one or more servers |
+| `power_on` | Powers on one or more servers |
+
+---
+
+## 📥 Inputs
+
+| Name | Required | Default | Description |
+|---|---|---|---|
+| `token` | ✅ | — | Hetzner Cloud API token |
+| `servers` | ✅ | — | Comma-separated list of server names (e.g. `"web-01,db-01"`) |
+| `action` | ✅ | `shutdown` | Action to perform: `shutdown` or `power_on` |
+
+---
+
+## 🔐 Prerequisites
+
+Add your Hetzner Cloud API token as a **secret** in your GitHub repository:
+
+1. Go to **Settings → Secrets and variables → Actions**
+2. Click **New repository secret**
+3. Name: `HCLOUD_TOKEN` — Value: your Hetzner Cloud token
+
+> You can generate a token from the [Hetzner Cloud Console](https://console.hetzner.cloud/) → project → **Security → API Tokens**.
+
+---
+
+## 🚀 Usage examples
+
+### Shut down servers at the end of a pipeline
+
+```yaml
+name: Deploy & Shutdown
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # ... other deploy steps ...
+
+      - name: Shut down staging servers
+        uses: pietroserrano/hzcloud-manager@v1.0
+        with:
+          token: ${{ secrets.HCLOUD_TOKEN }}
+          servers: "staging-01,staging-02"
+          action: shutdown
+```
+
+---
+
+### Power on a server before deploy and shut it down after
+
+```yaml
+name: Deploy with server management
+
+on:
+  workflow_dispatch:
+
+jobs:
+  manage-server:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Power on server
+        uses: pietroserrano/hzcloud-manager@v1.0
+        with:
+          token: ${{ secrets.HCLOUD_TOKEN }}
+          servers: "prod-01"
+          action: power_on
+
+      # ... deploy steps ...
+
+      - name: Shut down server
+        uses: pietroserrano/hzcloud-manager@v1.0
+        with:
+          token: ${{ secrets.HCLOUD_TOKEN }}
+          servers: "prod-01"
+          action: shutdown
+```
+
+---
+
+### Scheduled shutdown (cron)
+
+```yaml
+name: Nightly shutdown
+
+on:
+  schedule:
+    - cron: '0 22 * * 1-5'  # Every weekday at 22:00 UTC
+
+jobs:
+  shutdown:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Shut down dev servers
+        uses: pietroserrano/hzcloud-manager@v1.0
+        with:
+          token: ${{ secrets.HCLOUD_TOKEN }}
+          servers: "dev-01,dev-02,dev-03"
+          action: shutdown
+```
+
+---
+
+## 🛠 Local testing
+
+To test the action on your machine without going through GitHub:
+
+```bash
+# 1. Set the token
+export HCLOUD_TOKEN="your_token"
+
+# 2. (Optional) Customize server and action inline
+INPUT_SERVERS="dev-01" INPUT_ACTION="shutdown" ./test_local.sh
+
+# or edit test_local.sh directly and run:
+./test_local.sh
+```
+
+---
+
+## 📦 Project structure
+
+```
+hzcloud-manager/
+├── action.yml        # GitHub Action definition
+├── main.py           # Core logic
+├── requirements.txt  # Python dependencies (hcloud)
+├── test_local.sh     # Local test script
+└── README.md
+```
+
+---
+
+## 📄 License
+
+MIT
+
+---
+---
+
+# 🇮🇹 HzCloud Manager — GitHub Action
 
 GitHub Action per gestire i server **Hetzner Cloud** direttamente dai tuoi workflow.
 
@@ -152,4 +319,3 @@ hzcloud-manager/
 ## 📄 Licenza
 
 MIT
-
