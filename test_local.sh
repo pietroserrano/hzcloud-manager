@@ -11,7 +11,7 @@ set -euo pipefail
 #   export HCLOUD_TOKEN="il_tuo_token"
 
 INPUT_TOKEN="${HCLOUD_TOKEN:-}"          # Legge da env o lascia vuoto
-INPUT_SERVERS="ubuntu-8gb-hel1-2"          # Nomi dei server separati da virgola
+INPUT_SERVERS="your-server-name"            # Nomi dei server separati da virgola
 INPUT_ACTION="power_on"                  # shutdown | power_on
 
 # ── Validazione rapida ──────────────────────────────────────────────────────
